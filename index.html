@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mahjong</title>
-<meta name="claude:search" content="A Mahjong Solitaire game built for phones. Players clear a stacked layout of ivory tiles by tapping matching pairs of free tiles, with hints, undo, shuffle, a timer, three portrait layouts and a library of tile styles and table colors. A results screen tracks wins, best and average times, streaks and game history. Looks like tiles on a jade green felt table; also called Shanghai solitaire or tile matching.">
+<meta name="claude:search" content="A Mahjong Solitaire game built for phones. Players clear a stacked layout of ivory tiles by tapping matching pairs of free tiles, with hints, undo, shuffle, a timer, three portrait layouts a library of tile styles and table colors, a tutorial, explanations for blocked tiles and hints, sound effects and plucked-string music. A results screen tracks wins, best and average times, streaks and game history. Looks like tiles on a jade green felt table; also called Shanghai solitaire or tile matching.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d6a4b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f3527" media="(prefers-color-scheme: dark)">
@@ -50,6 +50,7 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.4px
 .pause svg{width:20px;height:20px}
 </style>
 <header class="top"><h1>Mahjong</h1><div class="acts">
+<button class="iconb" id="sndBtn" aria-label="Mute sound"></button>
 <button class="iconb" id="statsBtn" aria-label="Your results"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 16v-5"/><path d="M11 16V6"/><path d="M16 16v-8"/><path d="M21 16v-3"/></svg></button>
 <button class="newb" id="newBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New<span class="lg">game</span></button></div></header>
 <div class="stats"><span><b id="lay">Pyramid</b></span><span>Pairs left <b id="left">72</b></span><span>Matches <b id="mt">0</b></span>
@@ -88,6 +89,11 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.4px
 .tool:active{background:rgba(255,255,255,.22)}
 .tool svg{width:22px;height:22px}
 </style>
+<style>
+.tip{flex:none;background:var(--card);color:var(--cink);border-radius:14px;padding:9px 12px;font-size:14.5px;line-height:1.4;text-align:center;box-shadow:0 8px 20px -12px rgba(0,0,0,.6)}
+.tip[hidden]{display:none}.tip b{color:var(--red)}
+</style>
+<div class="tip" id="tip" hidden aria-live="polite"></div>
 <div class="tools">
 <button class="tool" id="undoBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
 <button class="tool" id="hintBtn"><svg class="i" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint</button>
@@ -148,8 +154,29 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.4px
 .tbl button[aria-pressed=true] i{border-color:var(--red)}
 .tbl button[aria-pressed=true]{color:var(--cink);font-weight:600}
 </style>
+<style>
+.chips2{display:flex;gap:6px}.chips2 button{height:40px;padding:0 18px;border-radius:20px;background:var(--btn);font-weight:500}
+.chips2 button[aria-pressed=true]{background:var(--red);color:#fff}
+.vol{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;text-align:left}.vol input{flex:1;accent-color:var(--red);height:32px}
+.tart{min-height:170px;border-radius:16px;background:var(--felt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;margin:12px 0 6px;color:var(--ink)}
+.tart .tr{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pvt{position:relative;display:inline-block;width:44px;height:57px;border-radius:5px}
+.pvt svg{position:absolute;inset:6% 7%;width:86%;height:88%;overflow:visible}
+.pvt.hl{outline:3px solid var(--gold);outline-offset:2px}.pvt.dim{filter:brightness(.7) saturate(.6)}
+.stack{position:relative;width:60px;height:72px}.stack .pvt{position:absolute}.stack .under{left:10px;top:12px}.stack .top{left:0;top:0;z-index:2}
+.tlab{font-size:13px;color:var(--mute);text-align:center}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--cline)}.dots i.on{background:var(--red)}
+.tnav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tnav button{height:48px;border-radius:14px;font-weight:600;background:var(--btn)}.tnav .b2{background:var(--red);color:#fff}
+</style>
+<div class="modal" id="tut" hidden><div class="sheet" role="dialog" aria-labelledby="tTitle">
+<p style="font-size:13px;font-weight:600">HOW TO PLAY</p>
+<div class="tart" id="tArt"></div>
+<h2 id="tTitle" style="font-size:22px"></h2><p id="tText" style="min-height:66px"></p>
+<div class="dots" id="tDots"></div>
+<div class="tnav"><button id="tBack">Close</button><button class="b2" id="tNext">Next</button></div>
+</div></div>
 <div class="modal" id="styleModal" hidden><div class="sheet" role="dialog" aria-label="Tile style">
-<h2>Tile style</h2><p>Changes apply right away, mid-game too.</p>
+<h2>Style and sound</h2><p>Changes apply right away, mid-game too.</p>
 <div class="thg" id="themeGrid"></div>
 <div class="sh3">Table</div>
 <div class="tbl" id="tableRow"></div>
@@ -157,7 +184,10 @@ h1{font-size:32px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.4px
 <div class="opt">Dim tiles you can't take yet<button class="sw" id="optDim" role="switch" aria-checked="true" aria-label="Dim blocked tiles"></button></div>
 <div class="opt">Numbers in tile corners<button class="sw" id="optNum" role="switch" aria-checked="true" aria-label="Numbers in tile corners"></button></div>
 </div>
-<div class="levels"><button class="primary" id="styleDone">Done</button></div>
+<div class="sh3">Sound effects</div><div class="chips2" id="sfxSet"></div>
+<div class="sh3">Background music</div><div class="chips2" id="musSet"></div>
+<div class="vol"><span>Music volume</span><input type="range" id="musVol" min="0" max="1" step="0.05" aria-label="Music volume"></div>
+<div class="levels"><button class="primary" id="styleDone">Done</button><button id="tutBtn" style="justify-content:center">How to play</button></div>
 </div></div>
 
 <style>
@@ -220,6 +250,88 @@ textarea.csv{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border
 <script>
 {
 const $=id=>document.getElementById(id);
+let SO={sfx:true,music:true,vol:.5,mute:false};try{Object.assign(SO,JSON.parse(localStorage.getItem('mahjong-sound-v1'))||{})}catch(e){}
+const saveSO=()=>{try{localStorage.setItem('mahjong-sound-v1',JSON.stringify(SO))}catch(e){}};
+const SND_STYLE='pent';
+/* ---------- sound: synthesized with Web Audio, no files. Needs a global SO = {sfx,music,vol,mute} and saveSO() ---------- */
+const SND=((STYLE)=>{
+  let ac=null,master,sfx,mus,noiseBuf,timer=null,nextT=0,step=0,walk=4;
+  const m2f=m=>440*Math.pow(2,(m-69)/12);
+  const fxOn=()=>ac&&!SO.mute&&SO.sfx!==false;
+  function init(){
+    if(ac){if(ac.state==='suspended'&&!document.hidden)ac.resume().catch(()=>{});return}
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    try{ac=new AC()}catch(e){return}
+    master=ac.createGain();master.gain.value=.9;
+    const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.2;
+    master.connect(lim);lim.connect(ac.destination);
+    sfx=ac.createGain();sfx.gain.value=.8;sfx.connect(master);
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3400;lp.connect(master);
+    mus=ac.createGain();mus.gain.value=0;mus.connect(lp);
+    noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    music();
+  }
+  function tone(f,t,dur,type,vol,dest,att=.005,f2){
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+Math.min(dur,.08));
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(dest||sfx);o.start(t);o.stop(t+dur+.05);
+  }
+  function noise(t,dur,f,q,vol,dest,type='bandpass',f2){
+    const n=ac.createBufferSource(),bq=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noiseBuf;bq.type=type;bq.frequency.setValueAtTime(f,t);if(f2)bq.frequency.exponentialRampToValueAtTime(f2,t+dur);bq.Q.value=q;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(bq);bq.connect(g);g.connect(dest||sfx);n.start(t,Math.random()*.5);n.stop(t+dur+.02);
+  }
+  const bell=(f,t,v=.2)=>{tone(f,t,.9,'sine',v,sfx,.004);tone(f*2.01,t,.35,'sine',v*.25,sfx,.004)};
+  const piano=(f,t,v,dest,len=2.2)=>{tone(f,t,len,'triangle',v,dest,.006);tone(f*2,t,len*.5,'sine',v*.3,dest,.006);tone(f*3.01,t,len*.25,'sine',v*.08,dest,.006)};
+  const pluck=(f,t,v,dest)=>{tone(f*1.012,t,.9,'triangle',v,dest,.003,f);tone(f*2,t,.4,'sine',v*.35,dest,.003);noise(t,.025,f*3,4,v*.5,dest)};
+  const PENT=[523.25,587.33,659.25,783.99,880,1046.5,1174.66];
+  const now=()=>ac.currentTime;
+  const api={
+    init,
+    tick(){if(!fxOn())return;tone(1250,now(),.05,'sine',.08)},
+    /* sudoku */
+    place(n){if(!fxOn())return;const t=now();noise(t,.03,2600,1.5,.18);pluck(m2f([0,60,62,64,67,69,72,74,76,79][n]||67),t,.11,sfx)},
+    pencil(){if(!fxOn())return;const t=now();noise(t,.035,5200,3,.12)},
+    erase(){if(!fxOn())return;noise(now(),.16,1800,1,.14,sfx,'bandpass',700)},
+    wrong(){if(!fxOn())return;const t=now();tone(196,t,.22,'triangle',.14,sfx,.005,165);tone(207,t,.22,'triangle',.08,sfx,.005,174)},
+    unit(k){if(!fxOn())return;const t=now();for(let i=0;i<Math.min(3,k)+2;i++)bell(PENT[i+1],t+i*.07,.15)},
+    /* mahjong */
+    tile(){if(!fxOn())return;const t=now();noise(t,.04,2000+Math.random()*500,1.6,.45);tone(220+Math.random()*30,t,.07,'sine',.25)},
+    match(){if(!fxOn())return;const t=now();noise(t,.04,2300,1.6,.45);noise(t+.07,.04,2600,1.6,.45);bell(1046.5,t+.12,.12);bell(1318.5,t+.2,.1)},
+    blocked(){if(!fxOn())return;tone(120,now(),.12,'sine',.25,sfx,.004,90)},
+    shuffle(){if(!fxOn())return;const t=now();for(let i=0;i<6;i++)noise(t+i*.05,.05,1800+Math.random()*900,1.5,.22)},
+    hint(){if(!fxOn())return;const t=now();bell(880,t,.14);bell(1174.66,t+.1,.12)},
+    /* shared */
+    good(){if(!fxOn())return;const t=now();[659.25,783.99,1046.5].forEach((f,i)=>bell(f,t+i*.07,.17))},
+    win(){if(!fxOn())return;const t=now();[523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,t+i*.12,.22));[523.25,659.25,783.99].forEach(f=>tone(f,t+.55,1.4,'triangle',.08,sfx,.05))},
+    music
+  };
+  /* music styles */
+  const CALM=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],CALMB=[41,40,38,36],CMEL=[72,74,76,79,81,84];
+  const PEN=[50,53,55,57,60,62,65,67,69,72,74,77];
+  function stepAt(s,t,beat){
+    const pos=s%8,bar=Math.floor(s/8)%4;
+    if(STYLE==='calm'){
+      const ch=CALM[bar];
+      if(pos===0)piano(m2f(CALMB[bar]),t,.06,mus,3.5);
+      if(pos%2===0)piano(m2f(ch[(pos/2)%4]+12),t,.035,mus,2.4);
+      if((pos===3||pos===7)&&Math.random()<.35)piano(m2f(CMEL[(Math.random()*CMEL.length)|0]),t,.03,mus,2.8);
+    }else{ /* pentatonic plucked strings over a drone */
+      if(pos===0&&bar%2===0){tone(m2f(38),t,beat*8.5,'sine',.07,mus,1.2);tone(m2f(45),t,beat*8.5,'sine',.035,mus,1.4)}
+      if(Math.random()<(pos%2===0?.75:.35)){walk=Math.max(0,Math.min(PEN.length-1,walk+[-2,-1,-1,1,1,2][(Math.random()*6)|0]));pluck(m2f(PEN[walk]),t,.07,mus);if(Math.random()<.12)pluck(m2f(PEN[Math.min(PEN.length-1,walk+2)]),t+beat*.18,.045,mus)}
+      if(pos===6&&Math.random()<.5)noise(t,.05,1300,6,.05,mus);
+    }
+  }
+  function music(){
+    if(!ac)return;const want=!SO.mute&&SO.music!==false,t=ac.currentTime,vol=.6*(SO.vol==null?.5:SO.vol);
+    mus.gain.cancelScheduledValues(t);mus.gain.setValueAtTime(mus.gain.value,t);mus.gain.linearRampToValueAtTime(want?vol:0,t+.6);
+    if(want&&!timer){const beat=60/(STYLE==='calm'?66:80);nextT=ac.currentTime+.1;timer=setInterval(()=>{if(!ac)return;while(nextT<ac.currentTime+.35){stepAt(step++,nextT,beat);nextT+=beat/2}},120)}
+    if(!want&&timer){clearInterval(timer);timer=null}
+  }
+  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else if(!SO.mute)ac.resume().catch(()=>{})});
+  document.addEventListener('pointerdown',()=>init(),true);
+  return api;
+})(SND_STYLE);
+
 const R=(s,n)=>Array(n).fill(s);
 const LAY={
   pyramid:{name:'Pyramid',d:'144 tiles · full game',L:[[0,0,0,R('XXXXXXXX',10)],[1,2,2,R('XXXXXX',8)],[2,4,7,R('XXXX',3)],[3,6,8,R('XX',2)]]},
@@ -379,30 +491,34 @@ function newGame(lay){
 }
 function tap(i){
   if(!S||S.done||paused)return;
-  if(!isFree(i)){const e=els[i];e.classList.remove('no');void e.offsetWidth;e.classList.add('no');return}
+  if(!isFree(i)){const e=els[i];e.classList.remove('no');void e.offsetWidth;e.classList.add('no');SND.blocked();
+    tip(AB[i].some(j=>!S.gone[j])?'That tile is <b>blocked</b>: another tile is sitting on top of it.':'That tile is <b>blocked</b>: it has tiles on both its left and right. A tile needs one open side.');return}
   if(sel===i){sel=-1;render();return}
-  if(sel>=0&&mkey(S.face[sel])===mkey(S.face[i])){S.gone[sel]=S.gone[i]=true;S.hist.push([sel,i]);sel=-1;after();return}
-  sel=i;render();
+  if(sel>=0&&mkey(S.face[sel])===mkey(S.face[i])){S.gone[sel]=S.gone[i]=true;S.hist.push([sel,i]);sel=-1;SND.match();$('tip').hidden=true;after();return}
+  if(sel>=0)tip(`Those don't match. Pick another <b>${fname(S.face[sel])}</b>${/^[fs]/.test(S.face[sel])?' (any '+(S.face[sel][0]==='f'?'flower':'season')+' matches)':''}.`,2600);
+  SND.tile();sel=i;render();
 }
 function undo(){
   if(!S||S.done||paused||!S.hist.length)return;
-  const[a,b]=S.hist.pop();S.gone[a]=S.gone[b]=false;sel=-1;after();
+  const[a,b]=S.hist.pop();S.gone[a]=S.gone[b]=false;sel=-1;SND.tick();after();
 }
 function doHint(){
   if(!S||S.done||paused)return;
   const{first}=freePairs();if(!first){render();return}
-  S.hints++;hint=first;sel=-1;clearTimeout(hintT);hintT=setTimeout(()=>{hint=null;render()},2800);save();render();
+  S.hints++;hint=first;sel=-1;clearTimeout(hintT);hintT=setTimeout(()=>{hint=null;render()},2800);SND.hint();
+  const f=S.face[first[0]],nmT=/^[fs]/.test(f)?(f[0]==='f'?'flowers':'seasons'):fname(f)+' tiles';
+  tip(`These two <b>${nmT}</b> are both free: nothing on top, and an open side.`);save();render();
 }
 function doShuffle(){
   if(!S||S.done||paused)return;
   const ids=P.map((_,i)=>i).filter(i=>!S.gone[i]);if(ids.length<2)return;
   const g=new Map();ids.forEach(i=>{const k=mkey(S.face[i]);(g.get(k)||g.set(k,[]).get(k)).push(S.face[i])});
   const pairs=[];for(const v of g.values())for(let j=0;j+1<v.length;j+=2)pairs.push([v[j],v[j+1]]);
-  deal(ids,pairs);S.sh++;S.hist=[];sel=-1;hint=null;after();
+  deal(ids,pairs);S.sh++;S.hist=[];sel=-1;hint=null;SND.shuffle();tip('Shuffled. The tiles that are left can still all be cleared.',2400);after();
 }
 function after(){
   if(!S.done&&left()===0){
-    S.done=true;record('won');winNote();
+    S.done=true;record('won');winNote();setTimeout(()=>SND.win(),300);
     $('winLay').textContent=LAY[S.lay].name;$('wT').textContent=fmt(S.t);$('wH').textContent=S.hints;$('wS').textContent=S.sh;
     setTimeout(()=>{$('winModal').hidden=false;modal=true},500);
   }
@@ -625,10 +741,44 @@ async function pump(){
 })();
 
 /* ---------- start ---------- */
+/* ---------- sound settings ---------- */
+function setSnd(){const on=!SO.mute;$('sndBtn').innerHTML=on?'<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';$('sndBtn').setAttribute('aria-label',on?'Mute sound':'Turn sound on')}
+function drawSnd(){
+  $('sfxSet').innerHTML=[['1','On'],['0','Off']].map(([v,n])=>`<button data-sfx="${v}" aria-pressed="${(SO.sfx!==false)===(v==='1')}">${n}</button>`).join('');
+  $('musSet').innerHTML=[['1','On'],['0','Off']].map(([v,n])=>`<button data-mus="${v}" aria-pressed="${(SO.music!==false)===(v==='1')}">${n}</button>`).join('');
+  $('musVol').value=SO.vol==null?.5:SO.vol;
+}
+$('sfxSet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SO.sfx=b.dataset.sfx==='1';if(SO.sfx)SO.mute=false;saveSO();drawSnd();setSnd();SND.music();SND.tick()});
+$('musSet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SO.music=b.dataset.mus==='1';if(SO.music)SO.mute=false;saveSO();drawSnd();setSnd();SND.init();SND.music()});
+$('musVol').addEventListener('input',e=>{SO.vol=+e.target.value;saveSO();SND.music()});
+$('sndBtn').addEventListener('click',()=>{SO.mute=!SO.mute;saveSO();setSnd();SND.init();SND.music();if(!SO.mute)SND.tick()});
+$('styleBtn').addEventListener('click',drawSnd);
+setSnd();
+/* ---------- tip line ---------- */
+let tipT=null;
+function tip(html,ms=3200){const t=$('tip');t.innerHTML=html;t.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>{t.hidden=true},ms)}
+/* ---------- tutorial ---------- */
+const pv=(f,c='')=>{const th=THEMES[OPT.theme];return`<span class="pvt ${c}" style="background:${th.bg};box-shadow:1px 1px 0 ${th.e1},2px 2px 0 ${th.e2},3px 3px 0 ${th.eb}">${faceSVG(f,th,OPT.num)}</span>`};
+const TUT=[
+  ['The goal','Clear every tile from the table by removing matching pairs, two at a time.',()=>`<div class="tr">${pv('dr','hl')}${pv('dr','hl')}</div><span class="tlab">Tap two matching tiles to remove them</span>`],
+  ['Only free tiles can move','A tile is free when nothing sits on top of it and its left or right side is open. Tiles you can\'t take yet are dimmed.',()=>`<div class="tr">${pv('c3','hl')}${pv('b5','dim')}${pv('d7','hl')}</div><span class="tlab">The two ends are free. The middle one is blocked on both sides</span>`],
+  ['Watch the stacks','A tile with another tile on top of it is blocked, even if its sides are open. Clear the top tiles first.',()=>`<div class="stack">${pv('wE','top')}${pv('d2','dim under')}</div><span class="tlab">The bottom tile is covered</span>`],
+  ['What counts as a match','Most tiles must match exactly. Flowers match any flower, and seasons match any season.',()=>`<div class="tr">${pv('f1')}${pv('f3')}<span class="tlab">&nbsp;match&nbsp;</span>${pv('s2')}${pv('s4')}</div>`],
+  ['When you get stuck','Hint shows a free pair and explains why. Undo takes back a pair. Shuffle mixes the remaining tiles, and every shuffle can still be cleared. Style changes the tile designs.',()=>`<div class="tr">${pv('b9','hl')}${pv('b9','hl')}</div><span class="tlab">Hint: both 9 bamboo are free</span>`]
+];
+let ti=0;
+function openTut(){ti=0;drawTut();$('styleModal').hidden=true;$('tut').hidden=false;modal=true}
+function drawTut(){const t=TUT[ti];$('tTitle').textContent=t[0];$('tText').textContent=t[1];$('tArt').innerHTML=t[2]();$('tDots').innerHTML=TUT.map((_,i)=>`<i class="${i===ti?'on':''}"></i>`).join('');$('tBack').textContent=ti?'Back':'Close';$('tNext').textContent=ti===TUT.length-1?'Play':'Next'}
+function closeTut(){$('tut').hidden=true;modal=false;try{localStorage.setItem('mahjong-tut-v1','1')}catch(e){}}
+$('tBack').addEventListener('click',()=>{if(ti){ti--;drawTut()}else closeTut()});
+$('tNext').addEventListener('click',()=>{if(ti<TUT.length-1){ti++;drawTut()}else closeTut()});
+$('tutBtn').addEventListener('click',openTut);
+
 S=load();
 if(S){setup(S.lay);if(S.face.length!==P.length){S=null}}
 if(S){if(!S.id)S.id=gid();sel=-1;render();if(S.done)openNew()}
 else newGame('fortress');
+try{if(!localStorage.getItem('mahjong-tut-v1'))setTimeout(openTut,300)}catch(e){}
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}))</script>
